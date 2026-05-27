@@ -46,7 +46,7 @@ function formatDate(ts?: number): string {
   <div class="file-grid-container" @click="closeContextMenu">
     <div v-if="entries.length === 0" class="empty-state">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="48" height="48">
-        <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm8.706-1.442c1.146-.573 2.437.463 2.126 1.706l-.709 2.836.042-.024a1 1 0 00.968-1.736l.002-.001-.709-2.836c-.318-1.272-1.73-1.994-2.95-1.534a1 1 0 00-.723.961v.001zm-3.245 4.52a1 1 0 001.342-.449l.042-.091a1 1 0 00-1.79-.896l-.042.091a1 1 0 00.448 1.345zm2.182-6.702a.75.75 0 011.06 0l.008.009a.75.75 0 00.53.22h.002a.75.75 0 00.53-1.28l-.008-.008a2.25 2.25 0 00-3.182 0l-.008.008a.75.75 0 001.06 1.06l.008-.009z" clip-rule="evenodd" />
+        <path d="M19.5 21a3 3 0 003-3v-4.5a3 3 0 00-3-3h-15a3 3 0 00-3 3V18a3 3 0 003 3h15zM1.5 10.146V6a3 3 0 013-3h5.379a2.25 2.25 0 011.59.659l2.122 2.121c.14.141.331.22.53.22H19.5a3 3 0 013 3v1.146A4.483 4.483 0 0019.5 9h-15a4.483 4.483 0 00-3 1.146z" />
       </svg>
       <p>This folder is empty</p>
       <p class="hint">Upload files or create a new folder to get started</p>
