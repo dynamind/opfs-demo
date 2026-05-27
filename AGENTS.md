@@ -116,11 +116,46 @@ No Pinia, no Vuex. State is plain Vue reactivity:
 - `SqliteDemo.vue` holds its own local state (query, results, history, active tab)
 - Both use standard `ref`/`computed` — no magic, easy to trace
 
-## Testing Notes
+## Testing
 
-There is no test suite currently. If you add one:
-- OPFS APIs require a real browser (Playwright, Puppeteer, or Vitest browser mode)
-- SQLite WASM tests must run in a Worker context with the same COOP/COEP headers
+End-to-end tests use **Playwright** (`e2e/`), run against the **production build**
+via `vite preview` — not the dev server. This is deliberate: every bug found in
+this project surfaced only in a real browser, and one (in-memory fallback) only
+surfaced in production because COOP/COEP headers were missing. Testing the
+preview build keeps the suite honest about that. No jsdom/happy-dom — they stub
+out OPFS/Workers/`crossOriginIsolated` and give false confidence.
+
+```bash
+pnpm test:e2e        # all engines, headless
+pnpm test:e2e:ui     # interactive UI mode
+pnpm exec playwright test --project=chromium   # single engine
+```
+
+- **Engines**: chromium, firefox, webkit. The upload bug was a Chrome/Safari-vs-
+  Firefox divergence, so multi-engine coverage is the point.
+- **WebKit caveat**: Playwright's bundled WebKit exposes `navigator.storage.
+  getDirectory` but does **not** implement OPFS (`createSyncAccessHandle` is
+  missing; file ops throw `UnknownError`). OPFS-dependent specs `test.skip` on
+  webkit (see `WEBKIT_NO_OPFS` in `e2e/helpers.ts`). This is a Playwright
+  limitation, NOT an app bug — real Safari 15.2+ works. Verify Safari manually
+  or via a device cloud. On webkit, only the cross-origin-isolation test runs.
+- **Headers**: `vite.config.ts` sets COOP/COEP for BOTH `server` (dev) and
+  `preview` (build). The preview block is what lets E2E exercise OPFS at all —
+  don't remove it.
+- **Isolation**: each Playwright test gets a fresh browser context, so OPFS
+  storage starts empty per test (no cross-test bleed, no manual cleanup).
+
+What the suite covers (each maps to a real past bug):
+1. `crossOriginIsolated === true` — guards the headers (all engines)
+2. SQLite badge reads "OPFS Persisted", not "In-Memory"
+3. Seed → reload → tables + rows persist
+4. `SELECT` returns correct columns/rows (the `exec` Stmt-vs-columns bug)
+5. Upload (single + multiple) lands in the grid AND in OPFS
+
+**Unit/component tests** (not yet present): if added, use Vitest **browser mode**
+with the Playwright provider (reuses the Vite config), not jsdom. The pure-logic
+surface worth unit-testing is small (e.g. `exec` row-shaping, `listDirectory`
+sort order) — most behavior is I/O against browser APIs and belongs in E2E.
 
 ## Common Pitfalls
 
